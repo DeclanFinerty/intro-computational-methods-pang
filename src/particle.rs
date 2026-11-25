@@ -1,5 +1,6 @@
 use std::f64::consts::PI;
-
+use std::fs::File;
+use std::io::{BufWriter, Write};
 
 pub fn particle_one_d() {
     let n = 100000;
@@ -29,45 +30,101 @@ pub fn particle_one_d() {
 
 }
 
-pub fn raindrop(){
-    //define gravitational acceleration
-    let g = 9.81;
+// define constants
+const G: f64 = 9.81; // gravitational acceleration
+const N: usize = 10000; // number of timesteps
 
-    let n = 1000;
+struct SimulationResult {
+    pub ratio: f64,
+    pub height : Vec<f64>,
+    pub velocity: Vec<f64>,
+    pub terminal_velocity: f64,
+}
+
+fn simulate_raindrop(ratio: f64, freefall: bool) -> SimulationResult {
     
-    // define mass and drag
-    let m = 1.0;
-    let k = 2.0;
-
-    //let mk = vec![0.1, 0.5, 1.0, 2.0, 5.0];
-
-    let mut h = vec![0.0; n];
-    let mut v = vec![0.0; n];
-    let mut a = vec![0.0; n];
-
-    h[0] = 100.0; // initial height
-    v[0] = 0.0;
-    a[0] = g - (k * v[0]/ m);
-
+    let mut h = vec![0.0; N];
+    let mut v = vec![0.0; N];
+    let mut a = G;
     let dt = 0.01;
 
+    // define starting constants
+    h[0] = 100.0; // initial height
+    v[0] = 0.0;
 
     // calculate velocity and acceleration recursively 
-    for i in 1..n{
+    for j in 1..N{
 
-        v[i] = v[i-1] + a[i-1]*dt;
-        h[i] = h[i-1] - v[i-1]*dt;
-        a[i] = g - (k * v[i]/ m);
-
-        if i % 25 == 0 {
-            println!("{}: h: {:.3}\tv: {:.3}\ta: {:.3}, kvm: {:.3}", i, h[i], v[i], a[i], k*v[i]/m);
+        v[j] = v[j-1] + a*dt;
+        h[j] = h[j-1] - v[j-1]*dt;
+        if freefall {
+            a = G;
+        } else {
+            // mk is the mass to drag ratio, dividing is k/m
+            a = G - v[j] / ratio;
+            
         }
 
-        if h[i] <= 0.0 {
-            println!{"Ground hit! at step {}, h: {:.3}", i, h[i]};
+        if j % 200 == 0 {
+            println!("{}: h: {:.3}\tv: {:.3}\ta: {:.3}, kvm: {:.3}", j, h[j], v[j], a, v[j]/ratio);
+        }        
+        if h[j] <= 0.0 {
+            println!("Ground hit! at step {}, h: {:.3}", j, h[j]);
             break;
         }
     }
 
+    // check if last two values are the same
+    if {v[N-1] - v[N-2]}.abs() < 1e-6 {
+        println!("Terminal velocity reached: {:.3}", v[N-1]);
+    }
+    else {
+        println!("Terminal velocity not reached, last velocity: {:.3}", v[N-1]);
+    }
+    let terminal_velocity = v[N-1];
+
+    SimulationResult {
+        ratio,
+        height: h,
+        velocity: v,
+        terminal_velocity: terminal_velocity,
+    }
 }
+
+fn write_hv_csv(result: SimulationResult) {
+    let file = File::create(format!("raindrop_{}.csv", result.ratio)).unwrap();
+
+    let mut writer = BufWriter::new(file);
+
+    writeln!(writer, "height,velocity").unwrap();
+
+    for (h, v) in result.height.iter().zip(result.velocity.iter()) {
+        writeln!(writer, "{:.3},{:.3}", h, v).unwrap();
+    }
+}
+
+fn write_tv_csv(terminal_velocities: Vec<f64>, mk: Vec<f64>) {
+    let file = File::create("terminal_velocities.csv").unwrap();
+    let mut writer = BufWriter::new(file);
+
+    writeln!(writer, "ratio,terminal_velocity").unwrap();
+
+    for (ratio, tv) in mk.iter().zip(terminal_velocities.iter()) {
+        writeln!(writer, "{:.3},{:.3}", ratio, tv).unwrap();
+    }
+}
+
+pub fn raindrop(freefall: bool){
+    // define mass and drag ratios
+    let mk = vec![0.1, 0.5, 1.0, 2.0, 5.0];
+    let mut terminal_velocities = vec![0.0; mk.len()];
+
+    for (i, ratio) in mk.iter().enumerate() {
+        let result = simulate_raindrop(*ratio, freefall);
+        terminal_velocities[i] = result.terminal_velocity;
+        write_hv_csv(result);
+    }
+    write_tv_csv(terminal_velocities, mk);
+}
+
 
