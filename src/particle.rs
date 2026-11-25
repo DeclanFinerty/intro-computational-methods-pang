@@ -1,6 +1,7 @@
 use std::f64::consts::PI;
 
-pub fn particle() {
+
+pub fn particle_one_d() {
     let n = 100000;
     let j = 500.0;
 
@@ -27,3 +28,36 @@ pub fn particle() {
     }
 
 }
+
+pub fn raindrop(){
+    //define gravitational acceleration
+    let g = 9.8;
+
+    let n = 1000;
+    
+    // define mass and drag
+    let m = 1.0;
+    let k = 1.0;
+
+    let mut v = vec![0.0; n];
+    let mut a = vec![0.0; n];
+
+    v[0] = 0.0;
+    a[0] = g - k * v[0]/ m;
+
+    let dt = 0.01;
+
+
+    // calculate velocity and acceleration recursively 
+    for i in 1..n{
+
+        v[i] = v[i-1] + a[i-1]*dt;
+        a[i] = g - k * v[i]/ m;
+
+        if i % 100 == 0 {
+            println!("{}: {:.3} + {:.3}", i, v[i], a[i]);
+        }
+    }
+
+}
+
