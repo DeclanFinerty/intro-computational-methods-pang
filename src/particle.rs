@@ -1,6 +1,7 @@
 use std::f64::consts::PI;
-use std::fs::File;
+use std::fs::{File, create_dir_all};
 use std::io::{BufWriter, Write};
+use std::path::PathBuf;
 
 pub fn particle_one_d() {
     let n = 100000;
@@ -43,20 +44,20 @@ struct SimulationResult {
 
 fn simulate_raindrop(ratio: f64, freefall: bool) -> SimulationResult {
     
-    let mut h = vec![0.0; N];
-    let mut v = vec![0.0; N];
+    let mut h = Vec::new();
+    let mut v = Vec::new();
     let mut a = G;
     let dt = 0.01;
 
     // define starting constants
-    h[0] = 100.0; // initial height
-    v[0] = 0.0;
+    h.push(3000.0); // initial height
+    v.push(0.0);
 
     // calculate velocity and acceleration recursively 
     for j in 1..N{
 
-        v[j] = v[j-1] + a*dt;
-        h[j] = h[j-1] - v[j-1]*dt;
+        v.push(v[j-1] + a*dt);
+        h.push(h[j-1] - v[j-1]*dt);
         if freefall {
             a = G;
         } else {
@@ -75,13 +76,13 @@ fn simulate_raindrop(ratio: f64, freefall: bool) -> SimulationResult {
     }
 
     // check if last two values are the same
-    if {v[N-1] - v[N-2]}.abs() < 1e-6 {
-        println!("Terminal velocity reached: {:.3}", v[N-1]);
+    if {v.last().unwrap() - v[v.len()-2]}.abs() < 1e-6 {
+        println!("Terminal velocity reached: {:.3}", v.last().unwrap());
     }
     else {
-        println!("Terminal velocity not reached, last velocity: {:.3}", v[N-1]);
+        println!("Terminal velocity not reached, last velocity: {:.3}", v.last().unwrap());
     }
-    let terminal_velocity = v[N-1];
+    let terminal_velocity = *v.last().unwrap();
 
     SimulationResult {
         ratio,
@@ -91,8 +92,13 @@ fn simulate_raindrop(ratio: f64, freefall: bool) -> SimulationResult {
     }
 }
 
-fn write_hv_csv(result: SimulationResult) {
-    let file = File::create(format!("raindrop_{}.csv", result.ratio)).unwrap();
+fn write_hv_csv(result: &SimulationResult) {
+    let output_dir = PathBuf::from("data").join("raindrop");
+    create_dir_all(&output_dir).unwrap();
+
+    let file_path = output_dir.join(format!("raindrop_{}.csv", result.ratio));
+    let file = File::create(&file_path).unwrap();
+    println!("Writing to file: {:?}", file_path);
 
     let mut writer = BufWriter::new(file);
 
@@ -104,7 +110,13 @@ fn write_hv_csv(result: SimulationResult) {
 }
 
 fn write_tv_csv(terminal_velocities: Vec<f64>, mk: Vec<f64>) {
-    let file = File::create("terminal_velocities.csv").unwrap();
+    let output_dir = PathBuf::from("data").join("raindrop");
+    create_dir_all(&output_dir).unwrap();
+
+    let file_path = output_dir.join("terminal_velocities.csv");
+    let file = File::create(&file_path).unwrap();
+    println!("Writing to file: {:?}", file_path);
+
     let mut writer = BufWriter::new(file);
 
     writeln!(writer, "ratio,terminal_velocity").unwrap();
@@ -122,7 +134,7 @@ pub fn raindrop(freefall: bool){
     for (i, ratio) in mk.iter().enumerate() {
         let result = simulate_raindrop(*ratio, freefall);
         terminal_velocities[i] = result.terminal_velocity;
-        write_hv_csv(result);
+        write_hv_csv(&result);
     }
     write_tv_csv(terminal_velocities, mk);
 }
