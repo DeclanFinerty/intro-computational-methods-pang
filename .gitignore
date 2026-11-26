@@ -1,2 +1,11 @@
+# Rust
 /target
-/cargo.lock
+
+
+# data
+/data
+*.csv
+
+# environment lock files
+*.lock
+*.venv
