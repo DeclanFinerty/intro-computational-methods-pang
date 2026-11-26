@@ -1,4 +1,4 @@
-
+// calculate the trajectory of a motorcycle jump and maximum x distance
 
 
 // define constants
@@ -25,6 +25,7 @@ fn solve_jump(theta: f64)-> f64 {
     
     let mut final_x = 0.0;
 
+    // define initial values
     let mut x = 0.0;
     let mut y = 0.0;
     let mut prev_x;
@@ -32,6 +33,7 @@ fn solve_jump(theta: f64)-> f64 {
     let mut vx = VMAX * theta.to_radians().cos();
     let mut vy = VMAX * theta.to_radians().sin();
     let mut vmag = calculate_vmag(vx, vy);
+    // initial forces acting on the motorcycle
     let mut ax = -K * vmag * vx;
     let mut ay = -G - K * vmag * vy;
 
@@ -43,10 +45,13 @@ fn solve_jump(theta: f64)-> f64 {
         vx += ax*DT;
         vy += ay*DT;
         vmag = calculate_vmag(vx, vy);
+        // update forces
         ax = - K * vmag * vx;
         ay = -G - K * vmag * vy;
 
+        // check if motorcycle has landed
         if i > 0 && y <= 0.0 {
+            // linear interpolate x position based on when y=0
             final_x = prev_x + (x - prev_x) * (0.0 - prev_y) / (y - prev_y);
             break
         }
@@ -56,7 +61,7 @@ fn solve_jump(theta: f64)-> f64 {
     
 }
 
-
+// solve for all angles 0-90
 pub fn motorcycle() {
 
     let mut xmax = 0.0;
