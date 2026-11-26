@@ -2,6 +2,7 @@ use clap::{Parser, Subcommand};
 
 mod particle;
 mod comet;
+mod motorcycle;
 
 #[derive(Parser)]
 struct Cli {
@@ -21,6 +22,8 @@ enum Commands {
     },
     /// Comet simulation under gravitational influence of the sun
     Comet,
+    /// Motorcycle simulation
+    Motorcycle,
 }
 
 fn main() {
@@ -37,6 +40,10 @@ fn main() {
         Commands::Comet => {
             comet::run_dt_analysis();
         }
+        Commands::Motorcycle => {
+            motorcycle::motorcycle();
+        }
+
     }
     
 }
