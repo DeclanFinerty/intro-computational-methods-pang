@@ -3,6 +3,8 @@ use clap::{Parser, Subcommand};
 mod particle;
 mod comet;
 mod motorcycle;
+mod dart;
+mod abacus;
 
 #[derive(Parser)]
 struct Cli {
@@ -24,6 +26,15 @@ enum Commands {
     Comet,
     /// Motorcycle simulation
     Motorcycle,
+    /// Dart simulation to estimate pi
+    Darts,
+    /// Abacus simulation
+    Abacus {
+        #[arg(long)]
+        ///String equation to be evaluated on the abacus.  
+        /// Needs to be of form "lhs operator rhs", e.g., "3 + 5"
+        equation: String
+    },
 }
 
 fn main() {
@@ -43,7 +54,12 @@ fn main() {
         Commands::Motorcycle => {
             motorcycle::motorcycle();
         }
-
+        Commands::Darts => {
+            dart::darts();
+        }
+        Commands::Abacus { equation } => {
+            abacus::abacus(equation);
+        }
     }
     
 }
