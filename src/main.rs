@@ -1,23 +1,42 @@
-use clap::Parser;
+use clap::{Parser, Subcommand};
 
 mod particle;
-
+mod comet;
 
 #[derive(Parser)]
 struct Cli {
-    /// The pattern to look for
-    /// can be particle or raindrop
-    pattern: String,
+    #[command(subcommand)]
+    command: Commands,
+}
+
+#[derive(Subcommand)]
+enum Commands {
+    /// Simple harmonic oscillator simulation
+    Particle,
+    /// Falling raindrop with drag over multiple m/k ratios
+    Raindrop {
+        #[arg(long)]
+        /// Enable freefall mode for the raindrop simulation, no drag
+        freefall: bool,
+    },
+    /// Comet simulation under gravitational influence of the sun
+    Comet,
 }
 
 fn main() {
 
     let args = Cli::parse();
 
-    if args.pattern == "particle" {
-        particle::particle_one_d();
-    } else if args.pattern == "raindrop" {
-        particle::raindrop();
+    match &args.command {
+        Commands::Particle => {
+            particle::particle_one_d();
+        }
+        Commands::Raindrop { freefall } => {
+            particle::raindrop(*freefall);
+        }
+        Commands::Comet => {
+            comet::run_dt_analysis();
+        }
     }
     
 }
