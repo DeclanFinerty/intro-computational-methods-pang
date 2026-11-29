@@ -1,0 +1,11 @@
+# Rust
+/target
+
+
+# data
+/data
+*.csv
+
+# environment lock files
+*.lock
+*.venv
