@@ -1,6 +1,5 @@
 ///
 /// lagrange interpolation
-/// TODO aitken
 /// upward-downward interpolation
 
 
