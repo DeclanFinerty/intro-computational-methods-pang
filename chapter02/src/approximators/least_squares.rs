@@ -1,5 +1,8 @@
 /// least squares approximator
 
+// u array: each row is an order, each column is a point.  Each row is basically an orthogonal basis vector.  
+//  - the last column is ak, the coefficient for each order.  
+
 
 pub fn orthogonal_polynomial_fit(m: usize, x: &[f64], f: &[f64]) -> Vec<Vec<f64>> {
 
@@ -9,7 +12,6 @@ pub fn orthogonal_polynomial_fit(m: usize, x: &[f64], f: &[f64]) -> Vec<Vec<f64>
 
     // check order of the curve
     let m = if m > n - 1 {
-        println!("The highest power {m} is adjusrted to {}", n - 1);
         n - 1 
     } else {
         m

@@ -3,9 +3,7 @@
 /// 
 
 
-mod least_squares;
-
-pub use least_squares::orthogonal_polynomial_fit;
+pub mod least_squares;
 
 
 pub trait Approximator {
