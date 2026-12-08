@@ -17,7 +17,6 @@ enum Commands {
     
 }
 
-
 fn main() {
 
     let args = Cli::parse();
@@ -27,6 +26,5 @@ fn main() {
             exercises::millikan::run();
         }
     }
-    
     
 }
