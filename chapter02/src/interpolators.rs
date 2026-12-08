@@ -8,7 +8,7 @@ mod lagrange;
 mod upward_downward;
 
 pub use lagrange::lagrange;
-pub use upward_downward::upwardDownward;
+pub use upward_downward::upward_downward;
 
 
 pub trait Interpolator {
