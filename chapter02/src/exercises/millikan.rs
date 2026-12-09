@@ -13,7 +13,6 @@ const Y: [f64; 15] = [6.558, 8.206, 9.880, 11.50, 13.14,
 
 // least squares approach from textbook
 fn fit_orthogonal(m: usize) -> (f64, f64, Vec<f64>) {
-    let m = 21;
     let n = X.len();
 
     let u = orthogonal_polynomial_fit(m, &X, &Y);
@@ -37,13 +36,14 @@ fn fit_direct() -> (f64, f64) {
         c1 += X[i];
         c2 += X[i] * X[i];
         c3 += Y[i];
-        c4 += X[i] * X[i];
+        c4 += X[i] * Y[i];
     }
-    let g = c1 * c1 - (n + 1.0) * c2;
+    let g = c1 * c1 - n * c2;
+    // returns estimated error (a0) and fundamental charge (a1)
     let a0 = (c1 * c4 - c2*c3) / g;
-    let a1 = (c1 * c3 - (n + 1.0) * c4) / g;
+    let a1 = (c1 * c3 - n * c4) / g;
 
-    return (a0, a1)
+    return (a1, a0)
 
 }
 
@@ -102,8 +102,8 @@ mod tests {
     fn both_methods_give_the_same_line() {
         let (s1, b1, _) = fit_orthogonal(1);
         let (s2, b2) = fit_direct();
-        assert!((s1 - s2).abs() < 1e-9);
-        assert!((b1 - b2).abs() < 1e-9);
+        assert!((s1 - s2).abs() < 1e-9, "S1: {s1} does not match S2: {s2}");
+        assert!((b1 - b2).abs() < 1e-9,  "b1: {b1} does not match b2: {b2}");
     }
 
     #[test]

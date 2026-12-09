@@ -14,6 +14,8 @@ struct Cli {
 enum Commands {
     /// Plots the Millikan experiment for different examples
     Millikan,
+    /// Spline example
+    Spline,
     
 }
 
@@ -24,6 +26,9 @@ fn main() {
     match &args.command {
         Commands::Millikan => {
             exercises::millikan::run();
+        },
+        Commands::Spline => {
+            interpolators::spline::run(100);
         }
     }
     

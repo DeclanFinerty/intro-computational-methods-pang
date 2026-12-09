@@ -5,11 +5,11 @@
 
 mod lagrange;
 mod upward_downward;
+pub mod spline;
 
 pub use lagrange::lagrange;
 pub use upward_downward::upward_downward;
-pub use spline::*;
-
+pub use spline::run;
 
 pub trait Interpolator {
     fn eval(&self, x: f64) -> f64;

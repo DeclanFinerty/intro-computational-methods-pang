@@ -5,7 +5,6 @@ use std::fs::{File, create_dir_all};
 use std::io::{BufWriter, Write};
 use std::path::PathBuf;
 
-use crate::Commands::Spline;
 
 fn cubic_spline(x: &Vec<f64>, f: &Vec<f64>) -> Vec<f64> {
     // fits an cubic (m = 3) spline to the data points
@@ -90,7 +89,7 @@ struct SplineResults {
     pub y : Vec<f64>,
 }
 
-fn write_csv(result: &SplineResults, suffix: String) {
+fn write_csv(result: &SplineResults, suffix: &str) {
     let output_dir = PathBuf::from("data").join("spline");
     create_dir_all(&output_dir).unwrap();
 
@@ -100,7 +99,7 @@ fn write_csv(result: &SplineResults, suffix: String) {
 
     let mut writer = BufWriter::new(file);
 
-    writeln!(writer, "x_{},velocity_{}", suffix, suffix).unwrap();
+    writeln!(writer, "x_{},f_{}", suffix, suffix).unwrap();
 
     for (xi, yi) in result.x.iter().zip(result.y.iter()) {
         writeln!(writer, "{:.3},{:.3}", xi, yi).unwrap();
@@ -117,6 +116,9 @@ pub fn run(num_steps: usize) {
     let n = xi.len() - 1;
     let m = num_steps;
 
+    let mut x_pred = vec![0.0; m];
+    let mut f_pred = vec![0.0; m];
+
     let mut fi = vec![0.0; n + 1];
     for i in 0..n+1 { fi[i] = sin_func(xi[i]) }
 
@@ -125,8 +127,11 @@ pub fn run(num_steps: usize) {
     // find the approximation of the function
     let h = (xi[n] - xi[0]) / (m as f64);
     let mut x = xi[0];
-    for _ in 1..m {
+    x_pred[0] = x;
+    f_pred[0] = sin_func(x);
+    for i in 1..m {
         x += h;
+        x_pred[i] = x;
 
         // find the interval where x resides
         let mut k = 0;
@@ -147,9 +152,17 @@ pub fn run(num_steps: usize) {
         + beta * (x - xi[k + 1]) * (x - xi[k + 1]) * (x - xi[k + 1])
         + gamma * (x - xi[k]) + eta * (x - xi[k + 1]);
 
-        println!("X: {x}\t\tf: {f}") 
+        f_pred[i] = f;
 
     }
+
+    let observed = SplineResults{ x: xi, y: fi };
+
+    write_csv(&observed, "observed");
+
+    let interp = SplineResults{ x: x_pred, y: f_pred};
+
+    write_csv(&interp, "interp");
 
 }
 
