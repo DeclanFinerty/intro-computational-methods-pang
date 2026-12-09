@@ -4,6 +4,7 @@
 use std::fs::{File, create_dir_all};
 use std::io::{BufWriter, Write};
 use std::path::PathBuf;
+use std::process::Command;
 
 
 fn cubic_spline(x: &Vec<f64>, f: &Vec<f64>) -> Vec<f64> {
@@ -157,12 +158,18 @@ pub fn run(num_steps: usize) {
     }
 
     let observed = SplineResults{ x: xi, y: fi };
-
     write_csv(&observed, "observed");
 
     let interp = SplineResults{ x: x_pred, y: f_pred};
-
     write_csv(&interp, "interp");
+
+    let status = Command::new("uv")
+    .arg("run")
+    .arg("scripts/spline.py")
+    .status()
+    .expect("Failed to run plotting script");
+
+    assert!(status.success(), "Python plotting failed");
 
 }
 

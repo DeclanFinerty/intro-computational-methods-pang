@@ -3,10 +3,15 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
+from pathlib import Path
+
+SCRIPT_DIR = Path(__file__).parent
+DATA_DIR = SCRIPT_DIR.parent / "data" / "spline"
 
 # read data
-obs = pd.read_csv(r"chapter02\data\spline\spline_observed.csv")
-pred = pd.read_csv(r"chapter02\data\spline\spline_interp.csv")
+obs = pd.read_csv(DATA_DIR / "spline_observed.csv")
+interp = pd.read_csv(DATA_DIR / "spline_interp.csv")
+
 
 def sin_func(x):
     return np.sin(2 * x) + 0.5 * np.sin(0.5 * x)
@@ -22,7 +27,7 @@ plt.scatter(obs["x_observed"], obs["f_observed"],
             s=30,
             label="Observed")
 
-plt.scatter(pred["x_interp"], pred["f_interp"],
+plt.scatter(interp["x_interp"], interp["f_interp"],
             color="red",
             s=20,  # slightly smaller
             label="Predicted")
