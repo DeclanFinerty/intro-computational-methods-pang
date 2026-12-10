@@ -3,6 +3,7 @@ use clap::{Parser, Subcommand};
 mod interpolators;
 mod approximators;
 mod exercises;
+mod rng;
 
 #[derive(Parser)]
 struct Cli {
@@ -16,6 +17,9 @@ enum Commands {
     Millikan,
     /// Spline example
     Spline,
+    /// Estimate pi with darts
+    Darts,
+
     
 }
 
@@ -29,6 +33,9 @@ fn main() {
         },
         Commands::Spline => {
             interpolators::spline::run(100);
+        },
+        Commands::Darts => {
+            rng::uniform::run();
         }
     }
     

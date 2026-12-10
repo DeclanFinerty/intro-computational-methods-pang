@@ -2,6 +2,9 @@
 /// 
 
 
+pub mod uniform;
+pub mod distributions;
+pub use uniform::run;
 
 
 
