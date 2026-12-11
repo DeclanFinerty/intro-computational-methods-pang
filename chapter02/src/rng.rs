@@ -4,8 +4,10 @@
 
 pub mod uniform;
 pub mod distributions;
-pub use uniform::run;
+pub mod percolation;
 
+pub use uniform::run;
+pub use percolation::lattice;
 
 
 pub trait RNG {

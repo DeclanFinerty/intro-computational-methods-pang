@@ -1,4 +1,4 @@
-use clap::{Parser, Subcommand};
+use clap::{Parser, Subcommand, value_parser};
 
 mod interpolators;
 mod approximators;
@@ -19,6 +19,18 @@ enum Commands {
     Spline,
     /// Estimate pi with darts
     Darts,
+    /// 2D Percolation Lattice
+    Percolation{
+        #[arg(long, value_parser = clap::value_parser!(u32).range(1..=1000))]
+        /// pick n x n size of the lattice, between 1 and 1000
+        n: u32,
+        #[arg(long), assert!((0.0..1.0).contains(p));]
+        /// probability of lattice closing, from 0 to 1
+        p: f64,
+        #[arg(long, default_value_t = 42)]
+        /// set the seed, default 42
+        seed: i32,
+    },
 
     
 }
@@ -36,6 +48,9 @@ fn main() {
         },
         Commands::Darts => {
             rng::uniform::run();
+        },
+        Commands::Percolation {n, p, seed} => {
+            rng::percolation::run(*n as usize, *p, *seed);
         }
     }
     
