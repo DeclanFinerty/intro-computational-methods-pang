@@ -3,6 +3,7 @@
 
 
 pub mod millikan;
+pub mod lagrange_example;
 
 
 pub trait Exercises {

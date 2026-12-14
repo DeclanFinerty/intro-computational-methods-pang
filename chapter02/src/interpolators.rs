@@ -3,7 +3,7 @@
 /// upward-downward interpolation
 
 
-mod lagrange;
+pub mod lagrange;
 mod upward_downward;
 pub mod spline;
 

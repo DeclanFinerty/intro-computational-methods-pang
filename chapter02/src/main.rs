@@ -31,6 +31,8 @@ enum Commands {
         /// set the seed, default 42
         seed: i32,
     },
+    /// Lagrange example 
+    Lagrange,
 
     
 }
@@ -52,6 +54,9 @@ fn main() {
         Commands::Percolation {n, p, seed} => {
             assert!((0.0..=1.0).contains(p), "p must be between 0 and 1");
             rng::percolation::run(*n as usize, *p, *seed);
+        },
+        Commands::Lagrange => {
+            exercises::lagrange_example::run();
         }
     }
     
