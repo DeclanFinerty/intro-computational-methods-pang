@@ -18,17 +18,10 @@ fn lattice(n: usize, p: f64, seed: &mut i32) -> Vec<Vec<bool>> {
     return array;
 }
 
-fn write_grid(grid: Vec<Vec<usize>>) {
-
-}
-
-pub fn run(n: usize, p: f64, seed: i32) {
-    let mut s = seed;
-
-    let sites = lattice(n, p, &mut s);
+fn label_clusters(sites: &[Vec<bool>]) -> (Vec<Vec<usize>>, usize) {
+    let n = sites.len();
     let mut labels = vec![vec![0; n]; n]; 
 
-    let mut size_count = 0;
     let mut next_label: usize = 1;
     let mut stack : Vec<(usize, usize)> = Vec::new();
 
@@ -41,46 +34,81 @@ pub fn run(n: usize, p: f64, seed: i32) {
                 // while there are still sites with neighbours to check (in the stack), pop a site and check neighbours
                 while let Some((r, c)) = stack.pop() {
                     // push and name if occupied neighbour without cluster
+                    // define bounds for r,c
                     
+                    // check up
+                    if r > 0 && labels[r - 1][c] == 0 && sites[r - 1][c]  { 
+                        labels[r - 1][c] = next_label;
+                        stack.push((r - 1, c));
+                     }
+                    // check down
+                    if (r + 1 < n) && labels[r + 1][c] == 0 && sites[r + 1][c]  { 
+                        labels[r + 1][c] = next_label;
+                        stack.push((r + 1, c));
+                     }
+
+                     // check left
+                    if c > 0 && labels[r][c - 1] == 0 && sites[r][c - 1]  { 
+                        labels[r][c - 1] = next_label;
+                        stack.push((r, c - 1));
+                     }
+                    // check right
+                    if (c + 1 < n) && labels[r][c + 1] == 0 && sites[r][c + 1]  { 
+                        labels[r][c + 1] = next_label;
+                        stack.push((r, c + 1));
+                     }
 
                 }
-                
+
+                next_label += 1;  
 
             }
-
-
-
-
-
-            if !lattice[i][j] {
-                continue;
-            } else if lattice[i][j] && lattice_labels[i][j] == 0 {
-                next_label += 1;
-                lattice_labels[i][j] = next_label;
-            }
-            // if i, j is occupied and already has a non-zero label, then check it's neighbours and give them the same label if they are occupied and no label only            
-            lattice_labels[i - 1][j] = if lattice[i - 1][j] && lattice_labels[i - 1][j] == 0 && i > 0 { next_label } else { lattice_labels[i][j - 1] };
-            lattice_labels[i + 1][j] = if lattice[i + 1][j] && lattice_labels[i + 1][j] == 0 && i < n - 1{ next_label} else { lattice_labels[i][j - 1] };
-            lattice_labels[i][j - 1] = if lattice[i][j - 1] && lattice_labels[i][j - 1] == 0 && j > 0 { next_label } else { lattice_labels[i][j - 1] };
-            lattice_labels[i][j + 1] = if lattice[i][j + 1] && lattice_labels[i][j + 1] == 0 && j < n - 1{ next_label} else { lattice_labels[i][j - 1] };
         }
     }
 
-    // create directory
-    let output_dir = PathBuf::from("data").join("lattice");
+    return (labels, next_label - 1)
+}
+
+fn write_grid(labels: &Vec<Vec<usize>>, p: f64, seed: i32) -> PathBuf {
+    let n = labels.len();
+    let output_dir = PathBuf::from("data").join("percolation");
     create_dir_all(&output_dir).unwrap();
-    // initialize file to write to
-    let file = File::create(output_dir.join(format!("lattice_{n}-{p}-{seed}.csv"))).unwrap();
+    let path = output_dir.join(format!("labels_{n}-{p}-{seed}.csv"));
+    let file = File::create(&path).unwrap();
     let mut writer = BufWriter::new(file);
-    // write lattice to csv
     for i in 0..n {
-        writeln!(writer, "").unwrap();
+        for j in 0..n {
+            write!(writer, "{}", labels[i][j]).unwrap();
+            if j + 1 < n {
+                write!(writer, ",").unwrap();
+            }
+        }
+        writeln!(writer).unwrap();
     }
+    return path
+}
 
 
+pub fn run(n: usize, p: f64, seed: i32) {
+    let mut s = seed;
+
+    let sites = lattice(n, p, &mut s);
+
+    let (labels, num_clusters) = label_clusters(&sites);
+
+    println!("there are {} clusters in the grid", num_clusters);
+
+    let path = write_grid(&labels, p, seed);
     
     // call python plotting
+    let status = Command::new("uv")
+    .arg("run")
+    .arg("scripts/percolation.py")
+    .arg(&path)
+    .status()
+    .expect("Failed to run plotting script");
 
+    assert!(status.success(), "Python plotting failed");
 
 
 }
