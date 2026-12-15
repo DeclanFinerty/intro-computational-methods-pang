@@ -6,6 +6,7 @@
 pub mod lagrange;
 mod upward_downward;
 pub mod spline;
+mod newton;
 
 pub use lagrange::lagrange;
 pub use upward_downward::upward_downward;
