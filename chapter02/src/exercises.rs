@@ -3,6 +3,7 @@
 
 
 pub mod millikan;
+pub mod millikan_error;
 pub mod lagrange_example;
 pub mod ls_bessel;
 

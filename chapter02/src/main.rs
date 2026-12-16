@@ -35,6 +35,8 @@ enum Commands {
     Lagrange,
     /// least squares bessel example
     LSBessel,
+    /// Millikan error analysis
+    MillikanError,
 
     
 }
@@ -62,6 +64,9 @@ fn main() {
         },
         Commands::LSBessel => {
             exercises::ls_bessel::run();
+        },
+        Commands::MillikanError => {
+            exercises::millikan_error::run();
         }
     }
     
