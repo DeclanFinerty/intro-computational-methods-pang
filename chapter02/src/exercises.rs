@@ -4,6 +4,7 @@
 
 pub mod millikan;
 pub mod lagrange_example;
+pub mod ls_bessel;
 
 
 pub trait Exercises {

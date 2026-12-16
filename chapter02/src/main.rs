@@ -33,6 +33,8 @@ enum Commands {
     },
     /// Lagrange example 
     Lagrange,
+    /// least squares bessel example
+    LSBessel,
 
     
 }
@@ -57,6 +59,9 @@ fn main() {
         },
         Commands::Lagrange => {
             exercises::lagrange_example::run();
+        },
+        Commands::LSBessel => {
+            exercises::ls_bessel::run();
         }
     }
     
