@@ -1,7 +1,5 @@
 //! Newton interpolation 
 
-use std::env::JoinPathsError;
-
 
 
 
@@ -38,6 +36,7 @@ fn newton_coeff(x_points: &[f64], y_points: &[f64]) -> Vec<f64> {
     return cj;
 }
 
+// solve newton coefficients using divided differences
 fn newton_coeff_divided_differences(x_points: &[f64], y_points: &[f64]) -> Vec<Vec<f64>> {
     let n: usize = x_points.len();
     assert_eq!(n, y_points.len());
@@ -60,7 +59,23 @@ fn newton_coeff_divided_differences(x_points: &[f64], y_points: &[f64]) -> Vec<V
     return coeff;
 }
 
+/// evaluate the Newton form c0 + c1 (x-x0) + c2 (x-x0)(x-x1) + ...
+/// working from the innermost bracket outwards
+fn newton_eval(x: f64, x_points: &[f64], c: &[f64]) -> f64 {
+    let n = c.len();
+    let mut result = c[n - 1];
+    for k in (0..n - 1).rev() {
+        result = result * (x - x_points[k]) + c[k];
+    }
+    result
+}
 
+
+fn newton_roots_approx(x_points: &[f64], y_points: &[f64]) -> f64 {
+    let table = newton_coeff_divided_differences(y_points, x_points);
+    let root = newton_eval(0.0, y_points, &table[0][..]);
+    return root;
+}
 
 
 
@@ -68,20 +83,10 @@ fn newton_coeff_divided_differences(x_points: &[f64], y_points: &[f64]) -> Vec<V
 /// claude tests
 #[cfg(test)]
 mod tests {
-    use super::*;
+
+use super::*;
     // only use for test
     use crate::interpolators::lagrange::lagrange;
-
-    /// evaluate the Newton form c0 + c1 (x-x0) + c2 (x-x0)(x-x1) + ...
-    /// working from the innermost bracket outwards
-    fn newton_eval(x: f64, x_points: &[f64], c: &[f64]) -> f64 {
-        let n = c.len();
-        let mut result = c[n - 1];
-        for k in (0..n - 1).rev() {
-            result = result * (x - x_points[k]) + c[k];
-        }
-        result
-    }
 
     // erf table from the book (exercise 2.2)
     const X: [f64; 5] = [0.0, 0.4, 0.8, 1.2, 1.6];
@@ -207,5 +212,22 @@ mod tests {
         for j in 0..5 {
             assert!((table[0][j] - direct[j]).abs() < 1e-10, "j = {j}");
         }
+    }
+
+    #[test]
+    fn test_newton_approx_root() {
+        let mut x_points = vec![0.0;11];
+        let mut y_points = vec![0.0;11];
+        let mut x_val;
+        for i in 0..11 {
+            x_val = 1.0 + 0.1*i as f64;
+            x_points[i] = x_val;
+            y_points[i] = x_val.exp() * x_val.ln() - x_val * x_val;
+        }
+        let root = newton_roots_approx(&x_points, &y_points);
+        // true root
+        assert!((root - 1.6946009).abs() < 1e-4, "x = {root}");
+        // expected
+        assert!((root - 1.6946327480).abs() < 1e-9, "x = {root}");
     }
 }
