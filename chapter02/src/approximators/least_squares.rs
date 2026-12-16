@@ -1,10 +1,10 @@
-/// least squares approximator
-
-// u array: each row is an order, each column is a point.  Each row is basically an orthogonal basis vector.  
-//  - the last column is ak, the coefficient for each order.  
+//! least squares approximator
 
 
 pub fn orthogonal_polynomial_fit(m: usize, x: &[f64], f: &[f64]) -> Vec<Vec<f64>> {
+    //! u array: each row is an order, each column is a point.  Each row is basically an orthogonal basis vector.  
+    //! - the last column is ak, the coefficient for each order.  
+    //! - m + 1 rows, n + 1 columns
 
     let n: usize = x.len();
     assert_eq!(n, f.len());
