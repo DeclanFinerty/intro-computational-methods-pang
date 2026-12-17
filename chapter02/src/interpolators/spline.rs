@@ -130,7 +130,27 @@ fn doolittle(a: &Vec<Vec<f64>>) -> (Vec<Vec<f64>>, Vec<Vec<f64>>) {
 }
 
 fn solve_lu(a: Vec<Vec<f64>>, b: Vec<f64>) -> Vec<f64> {
+    let n = b.len();
+    let z = vec![0.0; n];
+    let (l, u) = doolittle(&a);
     
+    // solve LUz=b
+    // forward substitution, Ly=b where y = Uz
+    let mut y = vec![0.0; n];
+    for i in 0..n {
+        let mut sum = 0.0;
+        // sum the Li columns (across ith row)
+        for j in 0..=i {
+            sum += l[i][j];
+        }
+        y[i] = (b[i] - sum) / l[i][i];
+    }
+
+    // back substitution
+
+    return z;
+
+
 }
 
 fn cubic_spline_doolittle(x: &Vec<f64>, f: &Vec<f64>) -> Vec<f64> {
@@ -301,14 +321,14 @@ fn partial_pivot(A: &mut Vec<Vec<f64>>, n: usize) {
     }
 }
 
-fn back_substitue(A: &Vec<Vec<f64>>, n: usize) -> Vec<f64> {
+fn back_substitue(aug: &Vec<Vec<f64>>, n: usize) -> Vec<f64> {
     let mut z = vec![0.0; n];
     for i in (0..n).rev() {
         let mut sum_val = 0.0;
         for j in (i+1)..n {
-            sum_val += A[i][j] * z[j];
+            sum_val += aug[i][j] * z[j];
         }
-        z[i] = (A[i][n] - sum_val) / A[i][i];
+        z[i] = (aug[i][n] - sum_val) / aug[i][i];
     }
 
     return z;
