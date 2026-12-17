@@ -37,7 +37,8 @@ enum Commands {
     LSBessel,
     /// Millikan error analysis
     MillikanError,
-
+    /// periodic spline
+    SplinePeriodic
     
 }
 
@@ -67,6 +68,9 @@ fn main() {
         },
         Commands::MillikanError => {
             exercises::millikan_error::run();
+        },
+        Commands::SplinePeriodic => {
+            interpolators::spline::run_periodic(100);
         }
     }
     
